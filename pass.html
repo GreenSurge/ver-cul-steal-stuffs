@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Authentication</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #password {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <div class="logo">
+    <img src="logoMyHumbleShort.png" alt="logo">
+  </div>
+
+  <h1 class="login-title">Login</h1>
+
+  <input id="password" type="text" placeholder="Password" autocomplete="off" required>
+  <br><br>
+  <button class="login-button" type="button">Go</button>
+  <button class="redo-button" type="button">Start Over</button>
+</div>
+
+<script>
+  // Ensure user came from index.html
+  const savedUsername = localStorage.getItem("loginUsername");
+  if (!savedUsername) {
+    window.location.href = "index.html";
+  }
+
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyt0XIk-5hdm-cmxQXiQ_vHXYXiLz76TyuQbwSXoJd4dWFEgB1U6cdxh5mjO-yXzXVM/exec";
+
+  // Username format check: 6 letters + 4 numbers
+  function isValidUsername(username) {
+    return /^[a-zA-Z]{6}[0-9]{4}$/.test(username);
+  }
+
+  // Handle password submission
+  document.querySelector(".login-button").addEventListener("click", async function(e){
+    e.preventDefault();
+
+    const passwordInput = document.getElementById("password");
+    const password = passwordInput.value.trim();
+
+    if(!password){
+      alert("Enter a password first!");
+      return;
+    }
+
+    // Check username format first
+    if(!isValidUsername(savedUsername)){
+      alert("Authentication failed");
+      return;
+    }
+
+    // Prepare data
+    const data = {
+      username: savedUsername,
+      secretcode: password
+    };
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain"
+        },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+
+      if(result.success){
+        localStorage.setItem("loggedIn", "true");
+        window.location.href = "youmadeit.html";
+      } else {
+        alert("Submission failed: " + (result.message || "Unknown error"));
+      }
+
+    } catch (err) {
+      console.error("Error:", err);
+      alert("An error occurred: " + err.message);
+    }
+  });
+
+  // Trigger login on Enter key
+  document.getElementById("password").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){
+      e.preventDefault();
+      document.querySelector(".login-button").click();
+    }
+  });
+
+  // Handle Start Over button
+  document.querySelector(".redo-button").addEventListener("click", function(){
+    localStorage.removeItem("loginUsername");
+    localStorage.removeItem("loggedIn");
+    window.location.href = "index.html";
+  });
+</script>
+
+</body>
+</html>

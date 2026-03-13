@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MyHumble</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/x-icon" href="logoMyHumbleShort.png">
+</head>
+
+<body>
+<div class="login-box">
+
+<div class="logo">
+  <img src="logoMyHumbleShort.png" alt="logo">
+</div>
+
+<h1 class="login-title">Login</h1>
+
+<input id="username" placeholder="Username" required>
+
+<br><br>
+
+<button class="login-button" onclick="next()">Go</button>
+<button class="qr-button">Scan QR Code</button>
+<p>Don't have an account yet? Claim your account.</p>
+<button class="create-button" onclick="fakeclaim()">Claim My Account</button>
+
+</div>
+
+<script>
+function next(){
+  const username = document.getElementById("username").value;
+  
+  if(!username){
+    alert("Enter a username first!");
+    return;
+  }
+
+  localStorage.setItem("loginUsername", username);
+  window.location.href = "pass.html";
+}
+
+// Trigger next() when Enter is pressed in the username input
+document.getElementById("username").addEventListener("keydown", function(e) {
+  if(e.key === "Enter"){
+    e.preventDefault(); // prevent form submission or page reload
+    next();
+  }
+});
+
+function fakeclaim(){
+  window.location.href = "https://humbleisd.us001-rapididentity.com/idp/AuthnEngine#/embedded/claim-account";
+}
+</script>
+</body>
+</html>

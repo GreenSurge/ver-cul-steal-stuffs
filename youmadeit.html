@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>DeltaMath</title>
+<link rel="icon" type="image/x-icon" href="Delta.jpg">
+<script>
+  // Check if user is logged in
+  const username = localStorage.getItem("loginUsername");
+  const loggedIn = localStorage.getItem("loggedIn"); // set after login
+  if (!username || !loggedIn) {
+    // redirect to login page
+    window.location.href = "index.html";
+  }
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Poppins;
+background:#050505;
+color:white;
+overflow-x:hidden;
+}
+
+/* loading */
+
+#loader{
+position:fixed;
+width:100%;
+height:100%;
+background:#000;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Orbitron;
+font-size:50px;
+letter-spacing:8px;
+z-index:9999;
+animation:fade 1.8s 2s forwards;
+}
+
+@keyframes fade{
+to{opacity:0;visibility:hidden}
+}
+
+/* animated background gradient */
+
+body::before{
+content:"";
+position:fixed;
+width:200%;
+height:200%;
+background:radial-gradient(circle at 30% 40%,rgba(0,255,255,.25),transparent),
+radial-gradient(circle at 70% 60%,rgba(255,0,255,.2),transparent);
+animation:bgmove 15s linear infinite;
+z-index:-2;
+}
+
+@keyframes bgmove{
+0%{transform:translate(0,0)}
+50%{transform:translate(-10%, -10%)}
+100%{transform:translate(0,0)}
+}
+
+/* floating glow orbs */
+
+.orb{
+position:fixed;
+width:12px;
+height:12px;
+border-radius:50%;
+background:#00ffff;
+box-shadow:0 0 20px #00ffff;
+opacity:.7;
+}
+
+/* header */
+
+header{
+text-align:center;
+font-family:Orbitron;
+font-size:48px;
+letter-spacing:6px;
+padding:30px;
+text-shadow:0 0 25px #00ffff;
+}
+
+/* nav */
+
+nav{
+display:flex;
+justify-content:center;
+gap:20px;
+padding:12px;
+}
+
+nav div{
+padding:10px 20px;
+border-radius:25px;
+cursor:pointer;
+background:rgba(255,255,255,.05);
+transition:.3s;
+}
+
+nav div:hover, nav .active{
+background:#00ffff;
+color:black;
+box-shadow:0 0 25px #00ffff;
+}
+
+/* search */
+
+.search{
+text-align:center;
+margin:25px;
+}
+
+.search input{
+width:40%;
+padding:12px;
+border-radius:30px;
+border:none;
+background:#111;
+color:white;
+box-shadow:0 0 20px #00ffff;
+}
+
+/* container */
+
+.container{
+max-width:1300px;
+margin:auto;
+padding:30px;
+}
+
+/* panels */
+
+.tab-panel{
+display:none;
+}
+
+.tab-panel.active{
+display:block;
+}
+
+/* grid */
+
+.games{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:20px;
+}
+
+/* game card */
+
+.game{
+background:#111;
+border-radius:14px;
+overflow:hidden;
+cursor:pointer;
+transition:.3s;
+position:relative;
+}
+
+.game img{
+width:100%;
+height:120px;
+object-fit:cover;
+}
+
+.game span{
+display:block;
+padding:10px;
+text-align:center;
+}
+
+/* glow border animation */
+
+.game::before{
+content:"";
+position:absolute;
+inset:-2px;
+border-radius:14px;
+background:linear-gradient(45deg,#00ffff,#ff00ff,#00ffff);
+opacity:0;
+transition:.4s;
+z-index:-1;
+}
+
+.game:hover::before{
+opacity:1;
+filter:blur(6px);
+}
+
+.game:hover{
+transform:translateY(-8px) scale(1.05);
+}
+
+/* leaderboard */
+
+.leaderboard li{
+margin:6px 0;
+}
+
+/* recommendation */
+
+.recommend{
+margin-top:30px;
+background:rgba(255,255,255,.05);
+padding:20px;
+border-radius:12px;
+}
+
+/* mouse trail */
+
+.trail{
+position:fixed;
+width:10px;
+height:10px;
+border-radius:50%;
+background:#00ffff;
+pointer-events:none;
+opacity:.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="loader">🎮 898 STUDIO</div>
+
+<header>🎮 898 STUDIO</header>
+
+<nav id="tabs">
+
+<div class="tab active" data-tab="home">🏠 Home</div>
+<div class="tab" data-tab="action">⚡ Action</div>
+<div class="tab" data-tab="arcade">🕹 Arcade</div>
+<div class="tab" data-tab="racing">🏎 Racing</div>
+<div class="tab" data-tab="puzzle">🧩 Puzzle</div>
+<div class="tab" data-tab="popular">🏆 Popular</div>
+
+</nav>
+
+<div class="search">
+<input id="search" placeholder="🔎 Search games..." onkeyup="searchGames()">
+</div>
+
+<div class="container">
+
+<div id="home" class="tab-panel active">
+<h2>Welcome to 898 STUDIO 🚀</h2>
+<p>A futuristic gaming hub with glowing visuals, smooth animations, and interactive design.</p>
+</div>
+
+<div id="action" class="tab-panel">
+<h2>⚡ Action</h2>
+<div class="games" id="actionGames"></div>
+</div>
+
+<div id="arcade" class="tab-panel">
+<h2>🕹 Arcade</h2>
+<div class="games" id="arcadeGames"></div>
+</div>
+
+<div id="racing" class="tab-panel">
+<h2>🏎 Racing</h2>
+<div class="games" id="racingGames"></div>
+</div>
+
+<div id="puzzle" class="tab-panel">
+<h2>🧩 Puzzle</h2>
+<div class="games" id="puzzleGames"></div>
+</div>
+
+<div id="popular" class="tab-panel">
+
+<h2>🏆 Most Played</h2>
+<ol id="leaderboard" class="leaderboard"></ol>
+
+<div class="recommend">
+<h3>🧠 Recommended</h3>
+<p id="recommend">Play some games to get suggestions.</p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* category data */
+
+const categories={
+action:["Run 3","Slope","Tunnel Rush","Vex 7"],
+arcade:["Pacman","Snake","Flappy Bird","Crossy Road"],
+racing:["Drift Hunters","Moto X3M","Madalin Cars"],
+puzzle:["2048","Tetris","Cut the Rope","Sudoku"]
+};
+
+/* generate cards */
+
+for(const cat in categories){
+
+const container=document.getElementById(cat+"Games");
+
+categories[cat].forEach(game=>{
+
+const div=document.createElement("div");
+
+div.className="game";
+
+div.innerHTML=`
+<img src="https://dummyimage.com/300x200/000/fff&text=${game.replace(" ","+")}">
+<span>${game}</span>
+`;
+
+div.onclick=()=>playGame(game);
+
+container.appendChild(div);
+
+});
+
+}
+
+/* tab system */
+
+document.querySelectorAll(".tab").forEach(tab=>{
+
+tab.onclick=()=>{
+
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+
+tab.classList.add("active");
+
+document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+
+document.getElementById(tab.dataset.tab).classList.add("active");
+
+};
+
+});
+
+/* search */
+
+function searchGames(){
+
+let input=document.getElementById("search").value.toLowerCase();
+
+document.querySelectorAll(".game").forEach(g=>{
+
+g.style.display=g.innerText.toLowerCase().includes(input)?"block":"none";
+
+});
+
+}
+
+/* popularity */
+
+function playGame(name){
+
+let plays=JSON.parse(localStorage.getItem("plays")||"{}");
+
+plays[name]=(plays[name]||0)+1;
+
+localStorage.setItem("plays",JSON.stringify(plays));
+
+updateLeaderboard();
+
+recommend();
+
+alert("Game placeholder: "+name);
+
+}
+
+/* leaderboard */
+
+function updateLeaderboard(){
+
+let plays=JSON.parse(localStorage.getItem("plays")||"{}");
+
+let top=Object.entries(plays).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+let board=document.getElementById("leaderboard");
+
+board.innerHTML="";
+
+top.forEach(p=>board.innerHTML+=`<li>${p[0]} — ${p[1]} plays</li>`);
+
+}
+
+updateLeaderboard();
+
+/* recommendations */
+
+function recommend(){
+
+let plays=JSON.parse(localStorage.getItem("plays")||"{}");
+
+let top=Object.entries(plays).sort((a,b)=>b[1]-a[1])[0];
+
+if(top){
+
+document.getElementById("recommend").innerText="Because you play "+top[0]+", you might enjoy similar games.";
+
+}
+
+}
+
+/* mouse trail */
+
+document.addEventListener("mousemove",e=>{
+
+let t=document.createElement("div");
+
+t.className="trail";
+
+t.style.left=e.pageX+"px";
+
+t.style.top=e.pageY+"px";
+
+document.body.appendChild(t);
+
+setTimeout(()=>t.remove(),500);
+
+});
+
+/* floating orbs */
+
+setInterval(()=>{
+
+let orb=document.createElement("div");
+
+orb.className="orb";
+
+orb.style.left=Math.random()*100+"vw";
+
+orb.style.top=Math.random()*100+"vh";
+
+document.body.appendChild(orb);
+
+setTimeout(()=>orb.remove(),4000);
+
+},400);
+
+</script>
+
+</body>
+</html>
