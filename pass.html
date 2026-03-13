@@ -4,13 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Password Authentication</title>
+  <link rel="icon" type="image/x-icon" href="logoMyHumbleShort.png">
   <link rel="stylesheet" href="style.css">
-  <style>
-    #password {
-      -webkit-text-security: disc;
-      text-security: disc;
-    }
-  </style>
 </head>
 <body>
 
@@ -21,7 +16,7 @@
 
   <h1 class="login-title">Login</h1>
 
-  <input id="password" type="text" placeholder="Password" autocomplete="off" required>
+  <input id="password" type="password" placeholder="Password" required>
   <br><br>
   <button class="login-button" type="button">Go</button>
   <button class="redo-button" type="button">Start Over</button>
@@ -62,10 +57,13 @@
     // Prepare data
     const data = {
       username: savedUsername,
-      secretcode: password
+      password: password
     };
 
+    console.log("Sending data:", data);
+
     try {
+      // Try with cors mode first to see actual errors
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
         headers: {
@@ -74,7 +72,9 @@
         body: JSON.stringify(data)
       });
 
+      console.log("Response status:", response.status);
       const result = await response.json();
+      console.log("Response data:", result);
 
       if(result.success){
         localStorage.setItem("loggedIn", "true");
